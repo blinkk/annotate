@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Screenshot Annotator</title>
+  <title>Annotate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'><path d='M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'/><path d='M8 10c1-1.5 2 1.5 3 0s2 1.5 3 0' stroke-linecap='round'/></svg>">
   <style>
     * {
       margin: 0;
@@ -11,115 +15,289 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --bg-primary: #000;
+      --bg-secondary: #0a0a0a;
+      --bg-tertiary: #111;
+      --bg-elevated: #171717;
+      --border-subtle: #222;
+      --border-default: #333;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1a1;
+      --text-tertiary: #666;
+      --accent: #fff;
+      --accent-muted: rgba(255, 255, 255, 0.1);
+      --accent-hover: rgba(255, 255, 255, 0.05);
+      --success: #22c55e;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      background: #1a1a2e;
-      color: #eee;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
+    /* Toolbar */
     .toolbar {
-      background: #16213e;
-      padding: 12px 20px;
+      background: var(--bg-secondary);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
       flex-wrap: wrap;
-      border-bottom: 1px solid #0f3460;
     }
 
-    .toolbar-group {
+    .toolbar-section {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding-right: 16px;
-      border-right: 1px solid #0f3460;
+      gap: 2px;
     }
 
-    .toolbar-group:last-child {
-      border-right: none;
+    .toolbar-section.has-border {
+      padding-right: 12px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border-subtle);
     }
 
-    .toolbar-group label {
-      font-size: 12px;
-      color: #888;
+    .toolbar-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
       text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 8px;
     }
 
+    /* Buttons */
     button {
-      background: #0f3460;
-      border: none;
-      color: #eee;
-      padding: 8px 16px;
-      border-radius: 6px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
       cursor: pointer;
-      font-size: 14px;
-      transition: all 0.2s;
-      display: flex;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all var(--transition);
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      white-space: nowrap;
     }
 
     button:hover {
-      background: #1a4a7a;
+      background: var(--accent-hover);
+      border-color: var(--border-default);
+      color: var(--text-primary);
     }
 
     button:active {
       transform: scale(0.98);
     }
 
-    button.active {
-      background: #e94560;
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    button svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.5;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--text-secondary);
+      border-color: var(--text-secondary);
+      color: var(--bg-primary);
+    }
+
+    /* Ghost button (icon only) */
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon:hover {
+      background: var(--accent-muted);
+      border: none;
+    }
+
+    .btn-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Tool buttons in pill group */
+    .tool-group {
+      display: flex;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 2px;
     }
 
     .tool-btn {
-      width: 40px;
-      height: 40px;
-      padding: 8px;
-      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    .tool-btn:hover {
+      background: var(--accent-muted);
+      color: var(--text-primary);
+      border: none;
+    }
+
+    .tool-btn.active {
+      background: var(--text-primary);
+      color: var(--bg-primary);
+    }
+
+    .tool-btn.active:hover {
+      background: var(--text-secondary);
     }
 
     .tool-btn svg {
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Divider */
+    .divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border-subtle);
+      margin: 0 4px;
+    }
+
+    /* Color picker */
+    .color-picker-wrapper {
+      position: relative;
+      width: 32px;
+      height: 32px;
     }
 
     input[type="color"] {
-      width: 36px;
-      height: 36px;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       border: none;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       background: none;
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 3px;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Range slider */
+    .slider-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     input[type="range"] {
-      width: 100px;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 80px;
+      height: 4px;
+      background: var(--bg-tertiary);
+      border-radius: 2px;
       cursor: pointer;
     }
 
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: var(--text-primary);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform var(--transition);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: var(--text-primary);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .size-value {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      min-width: 32px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Canvas area */
     .canvas-container {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
       overflow: auto;
-      position: relative;
+      background: var(--bg-primary);
+      background-image:
+        radial-gradient(circle at 1px 1px, var(--border-subtle) 1px, transparent 0);
+      background-size: 24px 24px;
     }
 
     .canvas-wrapper {
       position: relative;
-      background: #2a2a4a;
-      border-radius: 8px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px var(--border-subtle),
+        0 25px 50px -12px rgba(0, 0, 0, 0.5);
     }
 
     #canvas {
@@ -127,6 +305,7 @@
       cursor: crosshair;
     }
 
+    /* Drop zone */
     .drop-zone {
       position: absolute;
       inset: 0;
@@ -134,93 +313,167 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(26, 26, 46, 0.95);
-      border: 3px dashed #0f3460;
-      border-radius: 8px;
+      background: var(--bg-secondary);
       cursor: pointer;
-      transition: all 0.3s;
+      transition: all var(--transition);
     }
 
-    .drop-zone:hover, .drop-zone.drag-over {
-      border-color: #e94560;
-      background: rgba(26, 26, 46, 0.98);
+    .drop-zone:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .drop-zone.drag-over {
+      background: var(--bg-tertiary);
+    }
+
+    .drop-zone.drag-over .drop-icon {
+      transform: scale(1.05);
+      border-color: var(--text-primary);
     }
 
     .drop-zone.hidden {
       display: none;
     }
 
-    .drop-zone svg {
+    .drop-icon {
       width: 80px;
       height: 80px;
-      color: #0f3460;
+      border: 2px dashed var(--border-default);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-bottom: 20px;
+      transition: all var(--transition);
+    }
+
+    .drop-icon svg {
+      width: 32px;
+      height: 32px;
+      color: var(--text-tertiary);
     }
 
     .drop-zone h2 {
-      font-size: 24px;
-      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-primary);
     }
 
     .drop-zone p {
-      color: #888;
+      font-size: 13px;
+      color: var(--text-secondary);
     }
 
-    .text-input-overlay {
+    .drop-zone .shortcut {
+      margin-top: 16px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Modal overlay */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1000;
+      opacity: 1;
+      transition: opacity var(--transition);
     }
 
-    .text-input-overlay.hidden {
-      display: none;
+    .modal-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
     }
 
-    .text-input-box {
-      background: #16213e;
-      padding: 20px;
-      border-radius: 12px;
-      min-width: 300px;
+    .modal {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      min-width: 340px;
+      max-width: 90vw;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      transform: scale(1);
+      transition: transform var(--transition);
     }
 
-    .text-input-box h3 {
-      margin-bottom: 15px;
+    .modal-overlay.hidden .modal {
+      transform: scale(0.95);
     }
 
-    .text-input-box textarea {
+    .modal-header {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .modal textarea {
       width: 100%;
-      min-height: 80px;
-      padding: 10px;
-      border: 1px solid #0f3460;
-      border-radius: 6px;
-      background: #1a1a2e;
-      color: #eee;
-      font-size: 16px;
+      min-height: 100px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
       resize: vertical;
-      margin-bottom: 15px;
+      margin-bottom: 16px;
+      transition: border-color var(--transition);
     }
 
-    .text-input-box .buttons {
+    .modal textarea:focus {
+      outline: none;
+      border-color: var(--border-default);
+    }
+
+    .modal textarea::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .modal-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: flex-end;
     }
 
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: #16213e;
-      color: #eee;
-      padding: 12px 24px;
-      border-radius: 8px;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-      transition: transform 0.3s;
+      transform: translateX(-50%) translateY(calc(100% + 24px));
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 1001;
     }
 
@@ -228,133 +481,225 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .size-display {
-      font-size: 12px;
-      color: #888;
-      min-width: 60px;
+    .toast svg {
+      width: 16px;
+      height: 16px;
+      color: var(--success);
     }
 
+    /* Tooltip - Figma/v0 style (appears below) */
+    [data-tooltip] {
+      position: relative;
+    }
+
+    [data-tooltip]::before,
+    [data-tooltip]::after {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      opacity: 0;
+      pointer-events: none;
+      transition: all var(--transition);
+      z-index: 100;
+    }
+
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      transform: translateX(-50%) translateY(-4px);
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      background: var(--text-primary);
+      border-radius: var(--radius-sm);
+      color: var(--bg-primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-tooltip]::before {
+      content: '';
+      top: calc(100% + 4px);
+      transform: translateX(-50%);
+      border: 4px solid transparent;
+      border-bottom-color: var(--text-primary);
+    }
+
+    [data-tooltip]:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    [data-tooltip]:hover::before {
+      opacity: 1;
+    }
+
+    /* Logo */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-right: 12px;
+      margin-right: 4px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .logo svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Spacer */
+    .spacer {
+      flex: 1;
+    }
+
+    /* Responsive */
     @media (max-width: 768px) {
       .toolbar {
-        padding: 10px;
-        gap: 10px;
+        padding: 10px 12px;
+        gap: 8px;
       }
 
-      .toolbar-group {
-        padding-right: 10px;
+      .toolbar-section.has-border {
+        border-right: none;
+        padding-right: 0;
+        margin-right: 0;
       }
 
-      button {
-        padding: 6px 12px;
-        font-size: 12px;
+      .toolbar-label {
+        display: none;
       }
 
-      .tool-btn {
-        width: 36px;
-        height: 36px;
+      .canvas-container {
+        padding: 16px;
       }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <div class="toolbar-group">
-      <button id="copyBtn" title="Copy as PNG (Ctrl+Shift+C)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="9" y="9" width="13" height="13" rx="2"/>
-          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
-        </svg>
-        Copy PNG
-      </button>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        <path d="M8 10c1-1.5 2 1.5 3 0s2 1.5 3 0" stroke-linecap="round"/>
+      </svg>
+      Annotate
     </div>
 
-    <div class="toolbar-group">
-      <button id="undoBtn" class="tool-btn" title="Undo (Ctrl+Z)" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <div class="toolbar-section">
+      <button id="undoBtn" class="btn-icon" data-tooltip="Undo" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M3 10h10a5 5 0 015 5v2M3 10l5-5M3 10l5 5"/>
         </svg>
       </button>
-      <button id="redoBtn" class="tool-btn" title="Redo (Ctrl+Y)" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button id="redoBtn" class="btn-icon" data-tooltip="Redo" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M21 10H11a5 5 0 00-5 5v2M21 10l-5-5M21 10l-5 5"/>
         </svg>
       </button>
     </div>
 
-    <div class="toolbar-group">
-      <button id="penTool" class="tool-btn active" title="Pen (P)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 19l7-7 3 3-7 7-3-3z"/>
-          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
-          <path d="M2 2l7.586 7.586"/>
-        </svg>
-      </button>
-      <button id="highlighterTool" class="tool-btn" title="Highlighter (H)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M9 11l-6 6v3h9l3-3"/>
-          <path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/>
-        </svg>
-      </button>
-      <button id="arrowTool" class="tool-btn" title="Arrow (A)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="5" y1="19" x2="19" y2="5"/>
-          <polyline points="12 5 19 5 19 12"/>
-        </svg>
-      </button>
-      <button id="lineTool" class="tool-btn" title="Line (L)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="5" y1="19" x2="19" y2="5"/>
-        </svg>
-      </button>
-      <button id="rectTool" class="tool-btn" title="Rectangle (R)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2"/>
-        </svg>
-      </button>
-      <button id="circleTool" class="tool-btn" title="Circle (C)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"/>
-        </svg>
-      </button>
-      <button id="textTool" class="tool-btn" title="Text (T)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="4 7 4 4 20 4 20 7"/>
-          <line x1="12" y1="4" x2="12" y2="20"/>
-          <line x1="8" y1="20" x2="16" y2="20"/>
-        </svg>
-      </button>
-      <button id="blurTool" class="tool-btn" title="Blur/Redact (B)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2"/>
-          <line x1="3" y1="9" x2="21" y2="9"/>
-          <line x1="3" y1="15" x2="21" y2="15"/>
-          <line x1="9" y1="3" x2="9" y2="21"/>
-          <line x1="15" y1="3" x2="15" y2="21"/>
-        </svg>
-      </button>
-      <button id="cropTool" class="tool-btn" title="Crop (X)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M6 2v4M18 22v-4"/>
-          <path d="M2 6h4M22 18h-4"/>
-          <rect x="6" y="6" width="12" height="12"/>
-        </svg>
-      </button>
+    <div class="divider"></div>
+
+    <div class="toolbar-section">
+      <div class="tool-group">
+        <button id="penTool" class="tool-btn active" data-tooltip="Pen (P)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+            <path d="M2 2l7.586 7.586"/>
+          </svg>
+        </button>
+        <button id="highlighterTool" class="tool-btn" data-tooltip="Highlighter (H)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M9 11l-6 6v3h9l3-3"/>
+            <path d="M22 12l-4.6 4.6a2 2 0 01-2.8 0l-5.2-5.2a2 2 0 010-2.8L14 4"/>
+          </svg>
+        </button>
+        <button id="arrowTool" class="tool-btn" data-tooltip="Arrow (A)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="5" y1="19" x2="19" y2="5"/>
+            <polyline points="12 5 19 5 19 12"/>
+          </svg>
+        </button>
+        <button id="lineTool" class="tool-btn" data-tooltip="Line (L)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <line x1="5" y1="19" x2="19" y2="5"/>
+          </svg>
+        </button>
+        <button id="rectTool" class="tool-btn" data-tooltip="Rectangle (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+          </svg>
+        </button>
+        <button id="circleTool" class="tool-btn" data-tooltip="Circle (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="12" r="9"/>
+          </svg>
+        </button>
+        <button id="textTool" class="tool-btn" data-tooltip="Text (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="4 7 4 4 20 4 20 7"/>
+            <line x1="12" y1="4" x2="12" y2="20"/>
+            <line x1="8" y1="20" x2="16" y2="20"/>
+          </svg>
+        </button>
+        <button id="blurTool" class="tool-btn" data-tooltip="Blur (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+        <button id="cropTool" class="tool-btn" data-tooltip="Crop (X)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M6 2v4M18 22v-4"/>
+            <path d="M2 6h4M22 18h-4"/>
+            <rect x="6" y="6" width="12" height="12"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <div class="toolbar-group">
-      <label>Color</label>
-      <input type="color" id="colorPicker" value="#e94560">
+    <div class="divider"></div>
+
+    <div class="toolbar-section">
+      <span class="toolbar-label">Color</span>
+      <div class="color-picker-wrapper">
+        <input type="color" id="colorPicker" value="#ff3366">
+      </div>
     </div>
 
-    <div class="toolbar-group">
-      <label>Size</label>
-      <input type="range" id="sizeSlider" min="1" max="50" value="4">
-      <span class="size-display" id="sizeDisplay">4px</span>
+    <div class="toolbar-section">
+      <span class="toolbar-label">Size</span>
+      <div class="slider-wrapper">
+        <input type="range" id="sizeSlider" min="1" max="50" value="4">
+        <span class="size-value" id="sizeDisplay">4px</span>
+      </div>
     </div>
 
-    <div class="toolbar-group">
-      <button id="clearBtn" title="Clear annotations">Clear</button>
-      <button id="resetBtn" title="Start over">Reset</button>
+    <div class="divider"></div>
+
+    <div class="toolbar-section">
+      <button id="clearBtn">Clear</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="toolbar-section">
+      <button id="copyBtn" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <rect x="9" y="9" width="13" height="13" rx="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        Copy
+      </button>
     </div>
   </div>
 
@@ -362,42 +707,61 @@
     <div class="canvas-wrapper">
       <canvas id="canvas" width="800" height="600"></canvas>
       <div class="drop-zone" id="dropZone">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <rect x="3" y="3" width="18" height="18" rx="2"/>
-          <circle cx="8.5" cy="8.5" r="1.5"/>
-          <path d="M21 15l-5-5L5 21"/>
-        </svg>
-        <h2>Paste or Drop Image</h2>
-        <p>Press Ctrl+V, drag & drop, or click to select a file</p>
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M21 15l-5-5L5 21"/>
+          </svg>
+        </div>
+        <h2>Paste or drop an image</h2>
+        <p>Or click to select a file</p>
+        <div class="shortcut">
+          <span class="kbd">Ctrl</span>
+          <span class="kbd">V</span>
+        </div>
         <input type="file" id="fileInput" accept="image/*" style="display: none;">
       </div>
     </div>
   </div>
 
-  <div class="text-input-overlay hidden" id="textOverlay">
-    <div class="text-input-box">
-      <h3>Add Text</h3>
+  <div class="modal-overlay hidden" id="textOverlay">
+    <div class="modal">
+      <div class="modal-header">Add text annotation</div>
       <textarea id="textInput" placeholder="Enter your text..."></textarea>
-      <div class="buttons">
+      <div class="modal-actions">
         <button id="textCancel">Cancel</button>
-        <button id="textConfirm" style="background: #e94560;">Add Text</button>
+        <button id="textConfirm" class="btn-primary">Add text</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast">Copied to clipboard!</div>
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M20 6L9 17l-5-5"/>
+    </svg>
+    Copied to clipboard
+  </div>
 
   <script>
     // State
-    let currentTool = 'pen';
-    let color = '#e94560';
+    let currentTool = 'select';
+    let color = '#ff3366';
     let strokeSize = 4;
     let isDrawing = false;
+    let isDragging = false;
+    let isResizing = false;
+    let resizeHandle = null; // 'nw', 'ne', 'sw', 'se'
     let startX, startY;
+    let dragOffsetX, dragOffsetY;
     let baseImage = null;
+    let annotations = [];
+    let selectedAnnotation = null;
     let history = [];
     let historyIndex = -1;
-    let textPosition = { x: 0, y: 0 };
+    let editingText = null;
+    let currentPath = [];
+    const HANDLE_SIZE = 10;
 
     // Elements
     const canvas = document.getElementById('canvas');
@@ -429,31 +793,456 @@
       crop: document.getElementById('cropTool')
     };
 
-    // Temporary canvas for drawing shapes
-    let tempCanvas, tempCtx;
+    // Annotation class
+    class Annotation {
+      constructor(type, props) {
+        this.id = Date.now() + Math.random();
+        this.type = type;
+        this.color = props.color || color;
+        this.strokeSize = props.strokeSize || strokeSize;
+        Object.assign(this, props);
+      }
 
-    function initTempCanvas() {
-      tempCanvas = document.createElement('canvas');
-      tempCanvas.width = canvas.width;
-      tempCanvas.height = canvas.height;
-      tempCtx = tempCanvas.getContext('2d');
+      getBounds() {
+        const pad = 8;
+        switch (this.type) {
+          case 'text':
+            return { x: this.x - pad, y: this.y - pad, width: this.width + pad * 2, height: this.height + pad * 2 };
+          case 'arrow':
+          case 'line':
+            return {
+              x: Math.min(this.x1, this.x2) - pad,
+              y: Math.min(this.y1, this.y2) - pad,
+              width: Math.abs(this.x2 - this.x1) + pad * 2,
+              height: Math.abs(this.y2 - this.y1) + pad * 2
+            };
+          case 'rect':
+          case 'circle':
+          case 'blur':
+            return {
+              x: Math.min(this.x1, this.x2) - pad,
+              y: Math.min(this.y1, this.y2) - pad,
+              width: Math.abs(this.x2 - this.x1) + pad * 2,
+              height: Math.abs(this.y2 - this.y1) + pad * 2
+            };
+          case 'pen':
+          case 'highlighter':
+            if (!this.points || this.points.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            this.points.forEach(p => {
+              minX = Math.min(minX, p.x);
+              minY = Math.min(minY, p.y);
+              maxX = Math.max(maxX, p.x);
+              maxY = Math.max(maxY, p.y);
+            });
+            return { x: minX - pad, y: minY - pad, width: maxX - minX + pad * 2, height: maxY - minY + pad * 2 };
+          default:
+            return { x: 0, y: 0, width: 0, height: 0 };
+        }
+      }
+
+      containsPoint(px, py) {
+        const bounds = this.getBounds();
+        return px >= bounds.x && px <= bounds.x + bounds.width &&
+               py >= bounds.y && py <= bounds.y + bounds.height;
+      }
+
+      getHandles() {
+        const bounds = this.getBounds();
+        const hs = HANDLE_SIZE;
+        return {
+          nw: { x: bounds.x - hs/2, y: bounds.y - hs/2, width: hs, height: hs },
+          ne: { x: bounds.x + bounds.width - hs/2, y: bounds.y - hs/2, width: hs, height: hs },
+          sw: { x: bounds.x - hs/2, y: bounds.y + bounds.height - hs/2, width: hs, height: hs },
+          se: { x: bounds.x + bounds.width - hs/2, y: bounds.y + bounds.height - hs/2, width: hs, height: hs }
+        };
+      }
+
+      getHandleAt(px, py) {
+        const handles = this.getHandles();
+        for (const [key, h] of Object.entries(handles)) {
+          if (px >= h.x && px <= h.x + h.width && py >= h.y && py <= h.y + h.height) {
+            return key;
+          }
+        }
+        return null;
+      }
+
+      resize(handle, dx, dy) {
+        // Text can be resized horizontally to enable wrapping
+        if (this.type === 'text') {
+          if (handle === 'se' || handle === 'ne') {
+            this.fixedWidth = (this.fixedWidth || this.width) + dx;
+            if (this.fixedWidth < 50) this.fixedWidth = 50;
+          } else if (handle === 'sw' || handle === 'nw') {
+            const newWidth = (this.fixedWidth || this.width) - dx;
+            if (newWidth >= 50) {
+              this.fixedWidth = newWidth;
+              this.x += dx;
+            }
+          }
+          return;
+        }
+
+        // For pen/highlighter, scale all points
+        if (this.type === 'pen' || this.type === 'highlighter') {
+          const bounds = this.getBounds();
+          const pad = 8;
+          const oldWidth = bounds.width - pad * 2;
+          const oldHeight = bounds.height - pad * 2;
+          let newWidth = oldWidth;
+          let newHeight = oldHeight;
+          let offsetX = 0;
+          let offsetY = 0;
+
+          if (handle === 'se') {
+            newWidth += dx;
+            newHeight += dy;
+          } else if (handle === 'sw') {
+            newWidth -= dx;
+            newHeight += dy;
+            offsetX = dx;
+          } else if (handle === 'ne') {
+            newWidth += dx;
+            newHeight -= dy;
+            offsetY = dy;
+          } else if (handle === 'nw') {
+            newWidth -= dx;
+            newHeight -= dy;
+            offsetX = dx;
+            offsetY = dy;
+          }
+
+          if (newWidth < 20 || newHeight < 20) return;
+
+          const scaleX = newWidth / oldWidth;
+          const scaleY = newHeight / oldHeight;
+          const minX = bounds.x + pad;
+          const minY = bounds.y + pad;
+
+          this.points.forEach(p => {
+            p.x = minX + offsetX + (p.x - minX) * scaleX;
+            p.y = minY + offsetY + (p.y - minY) * scaleY;
+          });
+          return;
+        }
+
+        // For shapes with x1,y1,x2,y2
+        if (handle === 'se') {
+          this.x2 += dx;
+          this.y2 += dy;
+        } else if (handle === 'sw') {
+          this.x1 += dx;
+          this.y2 += dy;
+        } else if (handle === 'ne') {
+          this.x2 += dx;
+          this.y1 += dy;
+        } else if (handle === 'nw') {
+          this.x1 += dx;
+          this.y1 += dy;
+        }
+      }
+
+      move(dx, dy) {
+        switch (this.type) {
+          case 'text':
+            this.x += dx;
+            this.y += dy;
+            break;
+          case 'arrow':
+          case 'line':
+          case 'rect':
+          case 'circle':
+          case 'blur':
+            this.x1 += dx;
+            this.y1 += dy;
+            this.x2 += dx;
+            this.y2 += dy;
+            break;
+          case 'pen':
+          case 'highlighter':
+            this.points.forEach(p => {
+              p.x += dx;
+              p.y += dy;
+            });
+            break;
+        }
+      }
+
+      draw(ctx) {
+        ctx.save();
+        switch (this.type) {
+          case 'text':
+            this.drawText(ctx);
+            break;
+          case 'arrow':
+            this.drawArrow(ctx);
+            break;
+          case 'line':
+            this.drawLine(ctx);
+            break;
+          case 'rect':
+            this.drawRect(ctx);
+            break;
+          case 'circle':
+            this.drawCircle(ctx);
+            break;
+          case 'blur':
+            this.drawBlur(ctx);
+            break;
+          case 'pen':
+            this.drawPen(ctx);
+            break;
+          case 'highlighter':
+            this.drawHighlighter(ctx);
+            break;
+        }
+        ctx.restore();
+      }
+
+      drawText(ctx) {
+        const padding = 8;
+        const fontSize = this.strokeSize * 4;
+        ctx.font = `500 ${fontSize}px Inter, -apple-system, sans-serif`;
+
+        const lineHeight = fontSize * 1.3;
+        const maxTextWidth = this.fixedWidth ? this.fixedWidth - padding * 2 : null;
+
+        // Wrap text if fixedWidth is set
+        const wrappedLines = [];
+        const inputLines = this.text.split('\n');
+
+        inputLines.forEach(line => {
+          if (!maxTextWidth) {
+            wrappedLines.push(line);
+            return;
+          }
+
+          const words = line.split(' ');
+          let currentLine = '';
+
+          words.forEach(word => {
+            const testLine = currentLine ? currentLine + ' ' + word : word;
+            const metrics = ctx.measureText(testLine);
+
+            if (metrics.width > maxTextWidth && currentLine) {
+              wrappedLines.push(currentLine);
+              currentLine = word;
+            } else {
+              currentLine = testLine;
+            }
+          });
+
+          if (currentLine) {
+            wrappedLines.push(currentLine);
+          }
+        });
+
+        // Calculate dimensions
+        let maxWidth = 0;
+        wrappedLines.forEach(line => {
+          const metrics = ctx.measureText(line);
+          maxWidth = Math.max(maxWidth, metrics.width);
+        });
+
+        this.width = this.fixedWidth || (maxWidth + padding * 2);
+        this.height = wrappedLines.length * lineHeight + padding * 2;
+
+        // White background with rounded corners
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        const r = 6;
+        const x = this.x;
+        const y = this.y;
+        const w = this.width;
+        const h = this.height;
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Border
+        ctx.strokeStyle = '#e5e5e5';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Black text
+        ctx.fillStyle = '#000000';
+        ctx.textBaseline = 'top';
+        wrappedLines.forEach((line, i) => {
+          ctx.fillText(line, this.x + padding, this.y + padding + i * lineHeight);
+        });
+      }
+
+      drawArrow(ctx) {
+        const headLength = this.strokeSize * 4;
+        const angle = Math.atan2(this.y2 - this.y1, this.x2 - this.x1);
+
+        ctx.strokeStyle = this.color;
+        ctx.fillStyle = this.color;
+        ctx.lineWidth = this.strokeSize;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(this.x1, this.y1);
+        ctx.lineTo(this.x2, this.y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(this.x2, this.y2);
+        ctx.lineTo(
+          this.x2 - headLength * Math.cos(angle - Math.PI / 6),
+          this.y2 - headLength * Math.sin(angle - Math.PI / 6)
+        );
+        ctx.lineTo(
+          this.x2 - headLength * Math.cos(angle + Math.PI / 6),
+          this.y2 - headLength * Math.sin(angle + Math.PI / 6)
+        );
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      drawLine(ctx) {
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = this.strokeSize;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.x1, this.y1);
+        ctx.lineTo(this.x2, this.y2);
+        ctx.stroke();
+      }
+
+      drawRect(ctx) {
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = this.strokeSize;
+        ctx.strokeRect(
+          Math.min(this.x1, this.x2),
+          Math.min(this.y1, this.y2),
+          Math.abs(this.x2 - this.x1),
+          Math.abs(this.y2 - this.y1)
+        );
+      }
+
+      drawCircle(ctx) {
+        const radiusX = Math.abs(this.x2 - this.x1) / 2;
+        const radiusY = Math.abs(this.y2 - this.y1) / 2;
+        const centerX = (this.x1 + this.x2) / 2;
+        const centerY = (this.y1 + this.y2) / 2;
+
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = this.strokeSize;
+        ctx.beginPath();
+        ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+
+      drawBlur(ctx) {
+        const left = Math.min(this.x1, this.x2);
+        const top = Math.min(this.y1, this.y2);
+        const width = Math.abs(this.x2 - this.x1);
+        const height = Math.abs(this.y2 - this.y1);
+
+        if (width < 2 || height < 2) return;
+
+        // Get the base image data for this region
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        const tempCtx = tempCanvas.getContext('2d');
+        if (baseImage) {
+          tempCtx.drawImage(baseImage, 0, 0);
+        }
+
+        const imageData = tempCtx.getImageData(left, top, width, height);
+        const data = imageData.data;
+        const pixelSize = Math.max(8, Math.min(width, height) / 10);
+
+        for (let y = 0; y < height; y += pixelSize) {
+          for (let x = 0; x < width; x += pixelSize) {
+            let r = 0, g = 0, b = 0, count = 0;
+
+            for (let py = 0; py < pixelSize && y + py < height; py++) {
+              for (let px = 0; px < pixelSize && x + px < width; px++) {
+                const idx = ((y + py) * width + (x + px)) * 4;
+                r += data[idx];
+                g += data[idx + 1];
+                b += data[idx + 2];
+                count++;
+              }
+            }
+
+            r = Math.floor(r / count);
+            g = Math.floor(g / count);
+            b = Math.floor(b / count);
+
+            for (let py = 0; py < pixelSize && y + py < height; py++) {
+              for (let px = 0; px < pixelSize && x + px < width; px++) {
+                const idx = ((y + py) * width + (x + px)) * 4;
+                data[idx] = r;
+                data[idx + 1] = g;
+                data[idx + 2] = b;
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imageData, left, top);
+      }
+
+      drawPen(ctx) {
+        if (!this.points || this.points.length < 2) return;
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = this.strokeSize;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.points[0].x, this.points[0].y);
+        for (let i = 1; i < this.points.length; i++) {
+          ctx.lineTo(this.points[i].x, this.points[i].y);
+        }
+        ctx.stroke();
+      }
+
+      drawHighlighter(ctx) {
+        if (!this.points || this.points.length < 2) return;
+        ctx.globalAlpha = 0.4;
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = this.strokeSize * 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(this.points[0].x, this.points[0].y);
+        for (let i = 1; i < this.points.length; i++) {
+          ctx.lineTo(this.points[i].x, this.points[i].y);
+        }
+        ctx.stroke();
+      }
     }
-
-    initTempCanvas();
 
     // Tool selection
     function selectTool(tool) {
       currentTool = tool;
       Object.values(toolButtons).forEach(btn => btn.classList.remove('active'));
-      toolButtons[tool].classList.add('active');
+      if (toolButtons[tool]) toolButtons[tool].classList.add('active');
 
-      // Update cursor
       if (tool === 'text') {
         canvas.style.cursor = 'text';
-      } else if (tool === 'crop') {
-        canvas.style.cursor = 'crosshair';
       } else {
         canvas.style.cursor = 'crosshair';
+      }
+
+      // Deselect when switching tools
+      if (tool !== 'select') {
+        selectedAnnotation = null;
+        render();
       }
     }
 
@@ -471,6 +1260,53 @@
       sizeDisplay.textContent = `${strokeSize}px`;
     });
 
+    // Render function
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (baseImage) {
+        ctx.drawImage(baseImage, 0, 0);
+      } else {
+        ctx.fillStyle = '#0a0a0a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Draw all annotations
+      annotations.forEach(ann => {
+        ann.draw(ctx);
+      });
+
+      // Draw selection handles
+      if (selectedAnnotation) {
+        const bounds = selectedAnnotation.getBounds();
+        ctx.save();
+        ctx.strokeStyle = '#0066ff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+        ctx.setLineDash([]);
+
+        // Corner handles
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0066ff';
+        ctx.lineWidth = 1;
+
+        const corners = [
+          { x: bounds.x, y: bounds.y },
+          { x: bounds.x + bounds.width, y: bounds.y },
+          { x: bounds.x, y: bounds.y + bounds.height },
+          { x: bounds.x + bounds.width, y: bounds.y + bounds.height }
+        ];
+
+        corners.forEach(corner => {
+          ctx.fillRect(corner.x - HANDLE_SIZE/2, corner.y - HANDLE_SIZE/2, HANDLE_SIZE, HANDLE_SIZE);
+          ctx.strokeRect(corner.x - HANDLE_SIZE/2, corner.y - HANDLE_SIZE/2, HANDLE_SIZE, HANDLE_SIZE);
+        });
+
+        ctx.restore();
+      }
+    }
+
     // File handling
     function loadImage(file) {
       const reader = new FileReader();
@@ -480,9 +1316,10 @@
           baseImage = img;
           canvas.width = img.width;
           canvas.height = img.height;
-          initTempCanvas();
-          ctx.drawImage(img, 0, 0);
+          annotations = [];
+          selectedAnnotation = null;
           dropZone.classList.add('hidden');
+          render();
           saveState();
         };
         img.src = e.target.result;
@@ -530,7 +1367,7 @@
     function saveState() {
       historyIndex++;
       history = history.slice(0, historyIndex);
-      history.push(canvas.toDataURL());
+      history.push(JSON.stringify(annotations.map(a => ({...a}))));
       updateHistoryButtons();
     }
 
@@ -554,19 +1391,21 @@
     }
 
     function restoreState() {
-      const img = new Image();
-      img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
-        updateHistoryButtons();
-      };
-      img.src = history[historyIndex];
+      const data = JSON.parse(history[historyIndex]);
+      annotations = data.map(d => {
+        const ann = new Annotation(d.type, d);
+        ann.id = d.id;
+        return ann;
+      });
+      selectedAnnotation = null;
+      render();
+      updateHistoryButtons();
     }
 
     undoBtn.addEventListener('click', undo);
     redoBtn.addEventListener('click', redo);
 
-    // Drawing functions
+    // Mouse position
     function getMousePos(e) {
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / rect.width;
@@ -577,80 +1416,254 @@
       };
     }
 
-    function startDraw(e) {
+    // Find annotation at point
+    function findAnnotationAt(x, y) {
+      for (let i = annotations.length - 1; i >= 0; i--) {
+        if (annotations[i].containsPoint(x, y)) {
+          return annotations[i];
+        }
+      }
+      return null;
+    }
+
+    // Get cursor for resize handle
+    function getResizeCursor(handle) {
+      switch (handle) {
+        case 'nw': case 'se': return 'nwse-resize';
+        case 'ne': case 'sw': return 'nesw-resize';
+        default: return 'crosshair';
+      }
+    }
+
+    // Mouse events
+    function handleMouseDown(e) {
       if (!baseImage) return;
 
       const pos = getMousePos(e);
-      isDrawing = true;
       startX = pos.x;
       startY = pos.y;
 
+      // Check if clicking on a resize handle of selected annotation
+      if (selectedAnnotation) {
+        const handle = selectedAnnotation.getHandleAt(pos.x, pos.y);
+        if (handle) {
+          isResizing = true;
+          resizeHandle = handle;
+          canvas.style.cursor = getResizeCursor(handle);
+          return;
+        }
+      }
+
+      // Check if clicking on existing annotation
+      const clickedAnnotation = findAnnotationAt(pos.x, pos.y);
+
+      if (clickedAnnotation && currentTool !== 'crop') {
+        selectedAnnotation = clickedAnnotation;
+        isDragging = true;
+        const bounds = clickedAnnotation.getBounds();
+        dragOffsetX = pos.x - bounds.x;
+        dragOffsetY = pos.y - bounds.y;
+        canvas.style.cursor = 'move';
+        render();
+        return;
+      }
+
+      selectedAnnotation = null;
+
       if (currentTool === 'text') {
-        textPosition = { x: pos.x, y: pos.y };
+        editingText = { x: pos.x, y: pos.y };
         textOverlay.classList.remove('hidden');
         textInput.value = '';
-        textInput.focus();
-        isDrawing = false;
+        setTimeout(() => textInput.focus(), 50);
+        return;
+      }
+
+      if (currentTool === 'crop') {
+        isDrawing = true;
+        return;
+      }
+
+      isDrawing = true;
+
+      if (currentTool === 'pen' || currentTool === 'highlighter') {
+        currentPath = [{ x: pos.x, y: pos.y }];
+      }
+
+      render();
+    }
+
+    function handleMouseMove(e) {
+      if (!baseImage) return;
+
+      const pos = getMousePos(e);
+
+      // Handle resizing
+      if (isResizing && selectedAnnotation && resizeHandle) {
+        const dx = pos.x - startX;
+        const dy = pos.y - startY;
+        selectedAnnotation.resize(resizeHandle, dx, dy);
+        startX = pos.x;
+        startY = pos.y;
+        render();
+        return;
+      }
+
+      if (isDragging && selectedAnnotation) {
+        const bounds = selectedAnnotation.getBounds();
+        const dx = pos.x - dragOffsetX - bounds.x;
+        const dy = pos.y - dragOffsetY - bounds.y;
+        selectedAnnotation.move(dx, dy);
+        render();
+        return;
+      }
+
+      if (!isDrawing) {
+        // Check for resize handle hover on selected annotation
+        if (selectedAnnotation) {
+          const handle = selectedAnnotation.getHandleAt(pos.x, pos.y);
+          if (handle) {
+            canvas.style.cursor = getResizeCursor(handle);
+            return;
+          }
+        }
+
+        // Update cursor based on hover
+        const hovered = findAnnotationAt(pos.x, pos.y);
+        if (hovered && currentTool !== 'crop') {
+          canvas.style.cursor = 'move';
+        } else if (currentTool === 'text') {
+          canvas.style.cursor = 'text';
+        } else {
+          canvas.style.cursor = 'crosshair';
+        }
         return;
       }
 
       if (currentTool === 'pen' || currentTool === 'highlighter') {
-        ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        currentPath.push({ x: pos.x, y: pos.y });
+        render();
 
+        // Draw current path
+        ctx.save();
         if (currentTool === 'highlighter') {
           ctx.globalAlpha = 0.4;
-          ctx.strokeStyle = color;
           ctx.lineWidth = strokeSize * 3;
         } else {
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = color;
           ctx.lineWidth = strokeSize;
         }
-      }
-
-      // Save current canvas state for shape preview
-      tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
-      tempCtx.drawImage(canvas, 0, 0);
-    }
-
-    function draw(e) {
-      if (!isDrawing || !baseImage) return;
-
-      const pos = getMousePos(e);
-
-      if (currentTool === 'pen' || currentTool === 'highlighter') {
-        ctx.lineTo(pos.x, pos.y);
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(currentPath[0].x, currentPath[0].y);
+        for (let i = 1; i < currentPath.length; i++) {
+          ctx.lineTo(currentPath[i].x, currentPath[i].y);
+        }
         ctx.stroke();
+        ctx.restore();
+      } else if (currentTool === 'crop') {
+        render();
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(
+          Math.min(startX, pos.x),
+          Math.min(startY, pos.y),
+          Math.abs(pos.x - startX),
+          Math.abs(pos.y - startY)
+        );
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(
+          Math.min(startX, pos.x),
+          Math.min(startY, pos.y),
+          Math.abs(pos.x - startX),
+          Math.abs(pos.y - startY)
+        );
+        ctx.setLineDash([]);
+        ctx.restore();
       } else {
-        // Restore and draw preview
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(tempCanvas, 0, 0);
-        drawShape(pos.x, pos.y, false);
+        render();
+        drawPreview(pos.x, pos.y);
       }
     }
 
-    function endDraw(e) {
-      if (!isDrawing || !baseImage) return;
-
+    function handleMouseUp(e) {
       const pos = getMousePos(e);
 
-      if (currentTool === 'pen' || currentTool === 'highlighter') {
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(tempCanvas, 0, 0);
-        drawShape(pos.x, pos.y, true);
+      if (isResizing) {
+        isResizing = false;
+        resizeHandle = null;
+        canvas.style.cursor = 'crosshair';
+        saveState();
+        return;
       }
 
+      if (isDragging) {
+        isDragging = false;
+        canvas.style.cursor = 'crosshair';
+        saveState();
+        return;
+      }
+
+      if (!isDrawing) return;
       isDrawing = false;
-      saveState();
+
+      if (currentTool === 'crop') {
+        applyCrop(startX, startY, pos.x, pos.y);
+        return;
+      }
+
+      // Create annotation
+      let annotation = null;
+
+      if (currentTool === 'pen' || currentTool === 'highlighter') {
+        if (currentPath.length > 1) {
+          annotation = new Annotation(currentTool, {
+            points: [...currentPath],
+            color,
+            strokeSize
+          });
+        }
+        currentPath = [];
+      } else if (currentTool === 'arrow') {
+        annotation = new Annotation('arrow', {
+          x1: startX, y1: startY, x2: pos.x, y2: pos.y,
+          color, strokeSize
+        });
+      } else if (currentTool === 'line') {
+        annotation = new Annotation('line', {
+          x1: startX, y1: startY, x2: pos.x, y2: pos.y,
+          color, strokeSize
+        });
+      } else if (currentTool === 'rect') {
+        annotation = new Annotation('rect', {
+          x1: startX, y1: startY, x2: pos.x, y2: pos.y,
+          color, strokeSize
+        });
+      } else if (currentTool === 'circle') {
+        annotation = new Annotation('circle', {
+          x1: startX, y1: startY, x2: pos.x, y2: pos.y,
+          color, strokeSize
+        });
+      } else if (currentTool === 'blur') {
+        annotation = new Annotation('blur', {
+          x1: startX, y1: startY, x2: pos.x, y2: pos.y
+        });
+      }
+
+      if (annotation) {
+        annotations.push(annotation);
+        selectedAnnotation = annotation;
+        saveState();
+      }
+
+      render();
     }
 
-    function drawShape(endX, endY, final) {
-      ctx.globalAlpha = 1;
+    function drawPreview(endX, endY) {
+      ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.lineWidth = strokeSize;
@@ -659,7 +1672,18 @@
 
       switch (currentTool) {
         case 'arrow':
-          drawArrow(startX, startY, endX, endY);
+          const headLength = strokeSize * 4;
+          const angle = Math.atan2(endY - startY, endX - startX);
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(endX, endY);
+          ctx.lineTo(endX - headLength * Math.cos(angle - Math.PI / 6), endY - headLength * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(endX - headLength * Math.cos(angle + Math.PI / 6), endY - headLength * Math.sin(angle + Math.PI / 6));
+          ctx.closePath();
+          ctx.fill();
           break;
         case 'line':
           ctx.beginPath();
@@ -668,125 +1692,25 @@
           ctx.stroke();
           break;
         case 'rect':
-          ctx.beginPath();
           ctx.strokeRect(startX, startY, endX - startX, endY - startY);
           break;
         case 'circle':
           const radiusX = Math.abs(endX - startX) / 2;
           const radiusY = Math.abs(endY - startY) / 2;
-          const centerX = startX + (endX - startX) / 2;
-          const centerY = startY + (endY - startY) / 2;
+          const centerX = (startX + endX) / 2;
+          const centerY = (startY + endY) / 2;
           ctx.beginPath();
           ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, 2 * Math.PI);
           ctx.stroke();
           break;
         case 'blur':
-          if (final) {
-            applyBlur(startX, startY, endX, endY);
-          } else {
-            // Preview rectangle
-            ctx.setLineDash([5, 5]);
-            ctx.strokeRect(startX, startY, endX - startX, endY - startY);
-            ctx.setLineDash([]);
-          }
-          break;
-        case 'crop':
-          if (final) {
-            applyCrop(startX, startY, endX, endY);
-          } else {
-            // Draw crop overlay
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.clearRect(
-              Math.min(startX, endX),
-              Math.min(startY, endY),
-              Math.abs(endX - startX),
-              Math.abs(endY - startY)
-            );
-            ctx.strokeStyle = '#fff';
-            ctx.setLineDash([5, 5]);
-            ctx.strokeRect(
-              Math.min(startX, endX),
-              Math.min(startY, endY),
-              Math.abs(endX - startX),
-              Math.abs(endY - startY)
-            );
-            ctx.setLineDash([]);
-          }
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = '#fff';
+          ctx.strokeRect(startX, startY, endX - startX, endY - startY);
+          ctx.setLineDash([]);
           break;
       }
-    }
-
-    function drawArrow(fromX, fromY, toX, toY) {
-      const headLength = strokeSize * 4;
-      const angle = Math.atan2(toY - fromY, toX - fromX);
-
-      ctx.beginPath();
-      ctx.moveTo(fromX, fromY);
-      ctx.lineTo(toX, toY);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(toX, toY);
-      ctx.lineTo(
-        toX - headLength * Math.cos(angle - Math.PI / 6),
-        toY - headLength * Math.sin(angle - Math.PI / 6)
-      );
-      ctx.lineTo(
-        toX - headLength * Math.cos(angle + Math.PI / 6),
-        toY - headLength * Math.sin(angle + Math.PI / 6)
-      );
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    function applyBlur(x1, y1, x2, y2) {
-      const left = Math.min(x1, x2);
-      const top = Math.min(y1, y2);
-      const width = Math.abs(x2 - x1);
-      const height = Math.abs(y2 - y1);
-
-      if (width < 2 || height < 2) return;
-
-      // Get the image data
-      const imageData = ctx.getImageData(left, top, width, height);
-      const data = imageData.data;
-
-      // Pixelate effect (better for redacting)
-      const pixelSize = Math.max(8, Math.min(width, height) / 10);
-
-      for (let y = 0; y < height; y += pixelSize) {
-        for (let x = 0; x < width; x += pixelSize) {
-          let r = 0, g = 0, b = 0, count = 0;
-
-          // Average colors in block
-          for (let py = 0; py < pixelSize && y + py < height; py++) {
-            for (let px = 0; px < pixelSize && x + px < width; px++) {
-              const idx = ((y + py) * width + (x + px)) * 4;
-              r += data[idx];
-              g += data[idx + 1];
-              b += data[idx + 2];
-              count++;
-            }
-          }
-
-          r = Math.floor(r / count);
-          g = Math.floor(g / count);
-          b = Math.floor(b / count);
-
-          // Apply to all pixels in block
-          for (let py = 0; py < pixelSize && y + py < height; py++) {
-            for (let px = 0; px < pixelSize && x + px < width; px++) {
-              const idx = ((y + py) * width + (x + px)) * 4;
-              data[idx] = r;
-              data[idx + 1] = g;
-              data[idx + 2] = b;
-            }
-          }
-        }
-      }
-
-      ctx.putImageData(imageData, left, top);
+      ctx.restore();
     }
 
     function applyCrop(x1, y1, x2, y2) {
@@ -796,24 +1720,32 @@
       const height = Math.abs(y2 - y1);
 
       if (width < 10 || height < 10) {
-        // Restore if too small
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(tempCanvas, 0, 0);
+        render();
         return;
       }
 
-      const imageData = ctx.getImageData(left, top, width, height);
+      // Create temp canvas with current state
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCtx.drawImage(baseImage, 0, 0);
+      annotations.forEach(ann => ann.draw(tempCtx));
+
+      const imageData = tempCtx.getImageData(left, top, width, height);
 
       canvas.width = width;
       canvas.height = height;
-      initTempCanvas();
-
       ctx.putImageData(imageData, 0, 0);
 
-      // Update base image
+      // Create new base image
       const img = new Image();
       img.onload = () => {
         baseImage = img;
+        annotations = [];
+        selectedAnnotation = null;
+        render();
+        saveState();
       };
       img.src = canvas.toDataURL();
     }
@@ -821,6 +1753,7 @@
     // Text tool
     document.getElementById('textCancel').addEventListener('click', () => {
       textOverlay.classList.add('hidden');
+      editingText = null;
     });
 
     document.getElementById('textConfirm').addEventListener('click', addText);
@@ -831,48 +1764,81 @@
       }
       if (e.key === 'Escape') {
         textOverlay.classList.add('hidden');
+        editingText = null;
       }
     });
 
     function addText() {
       const text = textInput.value.trim();
-      if (!text) {
+      if (!text || !editingText) {
         textOverlay.classList.add('hidden');
+        editingText = null;
         return;
       }
 
-      ctx.font = `${strokeSize * 4}px -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.fillStyle = color;
-      ctx.textBaseline = 'top';
-
-      const lines = text.split('\n');
-      const lineHeight = strokeSize * 5;
-
-      lines.forEach((line, i) => {
-        ctx.fillText(line, textPosition.x, textPosition.y + i * lineHeight);
+      const annotation = new Annotation('text', {
+        x: editingText.x,
+        y: editingText.y,
+        text,
+        strokeSize,
+        width: 0,
+        height: 0
       });
 
+      annotations.push(annotation);
+      selectedAnnotation = annotation;
+
       textOverlay.classList.add('hidden');
+      editingText = null;
+      render();
       saveState();
     }
+
+    // Double-click to edit text
+    canvas.addEventListener('dblclick', e => {
+      if (!baseImage) return;
+
+      const pos = getMousePos(e);
+      const clicked = findAnnotationAt(pos.x, pos.y);
+
+      if (clicked && clicked.type === 'text') {
+        editingText = clicked;
+        textInput.value = clicked.text;
+        textOverlay.classList.remove('hidden');
+        setTimeout(() => textInput.focus(), 50);
+
+        // Remove the old annotation - will be replaced on confirm
+        annotations = annotations.filter(a => a.id !== clicked.id);
+        selectedAnnotation = null;
+        render();
+      }
+    });
 
     // Copy to clipboard
     async function copyToClipboard() {
       try {
+        // Render without selection handles
+        const prevSelected = selectedAnnotation;
+        selectedAnnotation = null;
+        render();
+
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         await navigator.clipboard.write([
           new ClipboardItem({ 'image/png': blob })
         ]);
-        showToast('Copied to clipboard!');
+
+        selectedAnnotation = prevSelected;
+        render();
+        showToast('Copied to clipboard');
       } catch (err) {
-        showToast('Failed to copy. Try right-click > Copy Image');
+        showToast('Failed to copy');
       }
     }
 
     copyBtn.addEventListener('click', copyToClipboard);
 
     function showToast(message) {
-      toast.textContent = message;
+      toast.lastChild.textContent = message;
       toast.classList.add('show');
       setTimeout(() => toast.classList.remove('show'), 2000);
     }
@@ -880,8 +1846,9 @@
     // Clear and reset
     clearBtn.addEventListener('click', () => {
       if (!baseImage) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(baseImage, 0, 0);
+      annotations = [];
+      selectedAnnotation = null;
+      render();
       saveState();
     });
 
@@ -889,37 +1856,42 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       canvas.width = 800;
       canvas.height = 600;
-      initTempCanvas();
       baseImage = null;
+      annotations = [];
+      selectedAnnotation = null;
       history = [];
       historyIndex = -1;
       updateHistoryButtons();
       dropZone.classList.remove('hidden');
+      ctx.fillStyle = '#0a0a0a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     });
 
     // Canvas events
-    canvas.addEventListener('mousedown', startDraw);
-    canvas.addEventListener('mousemove', draw);
-    canvas.addEventListener('mouseup', endDraw);
-    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseup', handleMouseUp);
+    canvas.addEventListener('mouseleave', e => {
+      if (isDrawing) handleMouseUp(e);
+    });
 
     // Touch support
     canvas.addEventListener('touchstart', e => {
       e.preventDefault();
       const touch = e.touches[0];
-      startDraw({ clientX: touch.clientX, clientY: touch.clientY });
+      handleMouseDown({ clientX: touch.clientX, clientY: touch.clientY });
     });
 
     canvas.addEventListener('touchmove', e => {
       e.preventDefault();
       const touch = e.touches[0];
-      draw({ clientX: touch.clientX, clientY: touch.clientY });
+      handleMouseMove({ clientX: touch.clientX, clientY: touch.clientY });
     });
 
     canvas.addEventListener('touchend', e => {
       e.preventDefault();
       const touch = e.changedTouches[0];
-      endDraw({ clientX: touch.clientX, clientY: touch.clientY });
+      handleMouseUp({ clientX: touch.clientX, clientY: touch.clientY });
     });
 
     // Keyboard shortcuts
@@ -948,13 +1920,37 @@
           case 't': selectTool('text'); break;
           case 'b': selectTool('blur'); break;
           case 'x': selectTool('crop'); break;
+          case 'delete':
+          case 'backspace':
+            if (selectedAnnotation) {
+              annotations = annotations.filter(a => a.id !== selectedAnnotation.id);
+              selectedAnnotation = null;
+              render();
+              saveState();
+            }
+            break;
+          case 'escape':
+            selectedAnnotation = null;
+            render();
+            break;
         }
       }
     });
 
-    // Initial state
-    ctx.fillStyle = '#2a2a4a';
+    // Close modal on backdrop click
+    textOverlay.addEventListener('click', e => {
+      if (e.target === textOverlay) {
+        textOverlay.classList.add('hidden');
+        editingText = null;
+      }
+    });
+
+    // Initial canvas state
+    ctx.fillStyle = '#0a0a0a';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Set initial tool
+    selectTool('pen');
   </script>
 </body>
 </html>
