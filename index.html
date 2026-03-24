@@ -16,12 +16,12 @@
     }
 
     :root {
-      --bg-primary: #000;
-      --bg-secondary: #0a0a0a;
-      --bg-tertiary: #111;
-      --bg-elevated: #171717;
-      --border-subtle: #222;
-      --border-default: #333;
+      --bg-primary: #18181b;
+      --bg-secondary: #1f1f23;
+      --bg-tertiary: #27272a;
+      --bg-elevated: #2e2e33;
+      --border-subtle: #3f3f46;
+      --border-default: #52525b;
       --text-primary: #fafafa;
       --text-secondary: #a1a1a1;
       --text-tertiary: #666;
@@ -1267,7 +1267,7 @@
       if (baseImage) {
         ctx.drawImage(baseImage, 0, 0);
       } else {
-        ctx.fillStyle = '#0a0a0a';
+        ctx.fillStyle = '#18181b';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
@@ -1313,14 +1313,30 @@
       reader.onload = e => {
         const img = new Image();
         img.onload = () => {
-          baseImage = img;
-          canvas.width = img.width;
-          canvas.height = img.height;
-          annotations = [];
-          selectedAnnotation = null;
-          dropZone.classList.add('hidden');
-          render();
-          saveState();
+          // Scale down for high-DPI displays
+          const dpr = window.devicePixelRatio || 1;
+          const scaledWidth = Math.round(img.width / dpr);
+          const scaledHeight = Math.round(img.height / dpr);
+
+          // Create a scaled version of the image
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = scaledWidth;
+          tempCanvas.height = scaledHeight;
+          const tempCtx = tempCanvas.getContext('2d');
+          tempCtx.drawImage(img, 0, 0, scaledWidth, scaledHeight);
+
+          const scaledImg = new Image();
+          scaledImg.onload = () => {
+            baseImage = scaledImg;
+            canvas.width = scaledWidth;
+            canvas.height = scaledHeight;
+            annotations = [];
+            selectedAnnotation = null;
+            dropZone.classList.add('hidden');
+            render();
+            saveState();
+          };
+          scaledImg.src = tempCanvas.toDataURL();
         };
         img.src = e.target.result;
       };
@@ -1863,7 +1879,7 @@
       historyIndex = -1;
       updateHistoryButtons();
       dropZone.classList.remove('hidden');
-      ctx.fillStyle = '#0a0a0a';
+      ctx.fillStyle = '#18181b';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     });
 
@@ -1946,7 +1962,7 @@
     });
 
     // Initial canvas state
-    ctx.fillStyle = '#0a0a0a';
+    ctx.fillStyle = '#18181b';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Set initial tool
